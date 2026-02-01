@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Trap 😈</title>
+<style>
+* { box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+body { margin:0; height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#ff9a9e,#fad0c4); }
+.card { background:white; padding:35px 30px; border-radius:20px; width:90%; max-width:420px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.15);}
+.main-img { width:200px; border-radius:18px; margin:15px 0 20px; }
+h1 { color:#ff4d6d; }
+.message { min-height:36px; color:#ff1744; font-weight:bold; margin-bottom:15px; opacity:0; transform:scale(0.9); transition:all 0.25s ease;}
+.message.show { opacity:1; transform:scale(1);}
+.buttons { position:relative; width:100%; height:140px; display:flex; justify-content:center; gap:30px; align-items:center; }
+button { width:120px; height:45px; border:none; border-radius:25px; font-size:16px; cursor:pointer; z-index:2; position:absolute; }
+#yesBtn { background:#ff4d6d; color:white; left:50%; transform:translateX(-160px); top:50%; transform:translate(-160%, -50%); }
+#noBtn { background:#e0e0e0; color:#333; }
+
+.yay { display:none; flex-direction:column; align-items:center; gap:15px; }
+.yay h1 { font-size:36px; }
+.yay video { width:260px; border-radius:18px; }
+</style>
+</head>
+<body>
+
+<div class="card" id="page1">
+  <h1>Will you be my Valentine? 💖</h1>
+  <img src="/asset/cute.jpg" class="main-img" alt="Cute Image">
+  <div class="message" id="message"></div>
+  <div class="buttons" id="buttons">
+    <button id="yesBtn">Yes 💕</button>
+    <button id="noBtn">No 😤</button>
+  </div>
+</div>
+
+<div class="card yay" id="page2">
+  <h1>YAYYYY!!! 🗿😎</h1>
+  <video autoplay muted loop playsinline>
+    <source src="/asset/vdo.mp4" type="video/mp4">
+  </video>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const buttons = document.getElementById("buttons");
+const message = document.getElementById("message");
+
+const messages = [
+  "kayy vagalyas Sakshi, kayy nhavachh chheee 🤦🏻‍♂️",
+  "kiti try karshil ggg??? chhe 🤦‍♂️"
+];
+
+// Start NO aligned to right of YES
+const containerRect = buttons.getBoundingClientRect();
+const yesRect = yesBtn.getBoundingClientRect();
+noBtn.style.left = (yesRect.right - containerRect.left + 20) + "px";
+noBtn.style.top = (yesRect.top - containerRect.top) + "px";
+
+function moveNoAway(e){
+  const btnRect = noBtn.getBoundingClientRect();
+  const containerRect = buttons.getBoundingClientRect();
+  const yesRectLocal = yesBtn.getBoundingClientRect();
+
+  const dx = btnRect.left + btnRect.width/2 - e.clientX;
+  const dy = btnRect.top + btnRect.height/2 - e.clientY;
+  const distance = Math.hypot(dx, dy);
+
+  if(distance < 120){
+    // Show messages
+    message.textContent = messages[Math.floor(Math.random()*messages.length)];
+    message.classList.add("show");
+
+    // Calculate new position proportional to distance
+    let moveX = dx/distance * 100;
+    let moveY = dy/distance * 100;
+
+    let newLeft = btnRect.left - containerRect.left + moveX;
+    let newTop = btnRect.top - containerRect.top + moveY;
+
+    // Keep inside container
+    newLeft = Math.min(Math.max(0,newLeft), containerRect.width - btnRect.width);
+    newTop = Math.min(Math.max(0,newTop), containerRect.height - btnRect.height);
+
+    // Avoid YES button
+    const yesLeft = yesRectLocal.left - containerRect.left;
+    const yesTop = yesRectLocal.top - containerRect.top;
+    const yesRight = yesLeft + yesRectLocal.width;
+    const yesBottom = yesTop + yesRectLocal.height;
+
+    if(newLeft + btnRect.width > yesLeft && newLeft < yesRight &&
+       newTop + btnRect.height > yesTop && newTop < yesBottom){
+         // Push away
+         newLeft = yesRight + 10; 
+         newTop = yesTop;
+    }
+
+    noBtn.style.left = newLeft + "px";
+    noBtn.style.top = newTop + "px";
+  }
+}
+
+buttons.addEventListener("mousemove", moveNoAway);
+
+yesBtn.addEventListener("click",()=>{
+  document.getElementById("page1").style.display="none";
+  document.getElementById("page2").style.display="flex";
+});
+</script>
+
+</body>
+</html>
+
